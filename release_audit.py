@@ -3,14 +3,19 @@
 This program reads a small support-ticket data file and prints a summary.
 The project intentionally needs some release-readiness improvements.
 """
-
+import json
 from tabulate import tabulate
 
 DATA_FILE = "tickets.txt"
 REPORT_TITLE = "Support Ticket Summary"
 HIGH_PRIORITY_THRESHOLD = 4
 
-
+CONFIG_FILE = "config.json"
+def load_config(filename):
+    """Load project configuration from a JSON file."""
+    with open(filename, encoding="utf-8") as file:
+        return json.load(file)
+    
 def load_tickets(filename):
     """Load support tickets from a pipe-delimited text file."""
     tickets = []
@@ -36,12 +41,15 @@ def load_tickets(filename):
 
     return tickets
 
-
 def count_open_tickets(tickets):
     """Return the number of tickets whose status is open."""
-    # Starter defect: this currently counts every ticket.
-    return len(tickets)
+    count = 0
 
+    for ticket in tickets:
+        if ticket["status"] == "open":
+            count += 1
+
+    return count
 
 def count_high_priority_tickets(tickets, threshold):
     """Return the number of tickets at or above the priority threshold."""
@@ -81,11 +89,17 @@ def display_tickets(tickets):
 
 def main():
     """Run the support-ticket report."""
-    tickets = load_tickets(DATA_FILE)
-    summary = build_summary(tickets, HIGH_PRIORITY_THRESHOLD)
+    config = load_config(CONFIG_FILE)
 
-    print(REPORT_TITLE)
-    print("-" * len(REPORT_TITLE))
+    tickets = load_tickets(config["data_file"])
+    summary = build_summary(
+        tickets, config["high_priority_threshold"]
+    )
+
+    report_title = config["report_title"]
+
+    print(report_title)
+    print("-" * len(report_title))
     display_tickets(tickets)
     print()
     print(f"Total tickets: {summary['total']}")
